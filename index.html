@@ -6,47 +6,62 @@
 <title>Бомжевать</title>
 <script>document.write('<scr'+'ipt src="https://telegram.'+'org/js/telegram-web-app.js"></scr'+'ipt>');</script>
 <style>
-body { background: #18181b; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; user-select: none; -webkit-user-select: none; overflow: hidden; }
-.header { text-align: center; margin-top: 10px; }
-.balance { font-size: 42px; font-weight: 800; color: #60a5fa; }
-.mult { font-size: 16px; color: #a1a1aa; margin-top: 5px; }
-.event-banner { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-140%); width: 88%; max-width: 380px; padding: 12px 16px; border-radius: 14px; font-size: 15px; font-weight: 700; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: transform 0.25s ease; z-index: 99; }
-.event-banner.show { transform: translateX(-50%) translateY(0); }
-.event-banner.pos { background: #16a34a; color: #fff; border: 2px solid #86efac; }
-.event-banner.neg { background: #dc2626; color: #fff; border: 2px solid #fca5a5; }
-.tap-btn { width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 100%); border: 8px solid #93c5fd; box-shadow: 0 0 45px rgba(59, 130, 246, 0.55); display: flex; align-items: center; justify-content: center; font-size: 80px; cursor: pointer; transition: transform 0.05s; -webkit-tap-highlight-color: transparent; }
+body { background: #18181b; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; margin: 0; padding: 16px 18px 20px; box-sizing: border-box; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.top-block { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.header { text-align: center; margin-top: 4px; }
+.balance { font-size: 40px; font-weight: 800; color: #60a5fa; }
+.mult { font-size: 15px; color: #a1a1aa; margin-top: 4px; }
+.event-box { width: 100%; max-width: 400px; height: 135px; margin-top: 14px; background: #111113; border: 2px solid #27272a; border-radius: 14px; padding: 10px 12px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+.event-empty { color: #52525b; font-size: 13px; text-align: center; margin: auto; }
+.event-item { font-size: 13.5px; font-weight: 600; padding: 7px 10px; border-radius: 9px; line-height: 1.3; animation: popIn 0.2s ease-out; }
+.event-item.pos { background: rgba(22, 163, 74, 0.18); border-left: 4px solid #22c55e; color: #bbf7d0; }
+.event-item.neg { background: rgba(220, 38, 38, 0.18); border-left: 4px solid #ef4444; color: #fecaca; }
+@keyframes popIn { 0% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 1; transform: translateY(0); } }
+.bottom-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 6px; }
+.tap-btn { width: 225px; height: 225px; border-radius: 50%; background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 100%); border: 8px solid #93c5fd; box-shadow: 0 0 45px rgba(59, 130, 246, 0.55); display: flex; align-items: center; justify-content: center; font-size: 80px; cursor: pointer; transition: transform 0.05s; -webkit-tap-highlight-color: transparent; margin-bottom: 18px; }
 .tap-btn:active { transform: scale(0.93); }
 .float-text { position: absolute; font-size: 28px; font-weight: bold; color: #60a5fa; pointer-events: none; animation: floatUp 0.7s ease-out forwards; }
 @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-80px); } }
-.info { font-size: 14px; color: #71717a; margin-bottom: 10px; }
+.info { font-size: 13px; color: #71717a; }
 </style>
 </head>
 <body>
-<div class="event-banner" id="eventBanner"></div>
-<div class="header">
-<div class="balance" id="balance">0,00 ₽</div>
-<div class="mult" id="mult">Загрузка...</div>
+<div class="top-block">
+  <div class="header">
+    <div class="balance" id="balance">0,00 ₽</div>
+    <div class="mult" id="mult">Загрузка...</div>
+  </div>
+  <div class="event-box" id="eventBox">
+    <div class="event-empty" id="eventEmpty">Здесь будут появляться события (каждые 10 кликов)...</div>
+  </div>
 </div>
-<div class="tap-btn" id="tapBtn">🤲</div>
-<div class="info">Каждые 10 кликов — случайное событие!</div>
+
+<div class="bottom-block">
+  <div class="tap-btn" id="tapBtn">🙏</div>
+  <div class="info">Каждые 10 кликов — случайное событие!</div>
+</div>
+
 <script>
 const API_BASE = "https://asssss." + "pythonanywhere.com";
 const tg = window.Telegram.WebApp;
 tg.expand();
 const userId = tg.initDataUnsafe?.user?.id || 0;
-let balance = 0, multiplier = 1, pendingClicks = 0, bannerTimer = null;
-const balEl = document.getElementById('balance'), multEl = document.getElementById('mult'), btn = document.getElementById('tapBtn'), banner = document.getElementById('eventBanner');
+let balance = 0, multiplier = 1, pendingClicks = 0;
+const balEl = document.getElementById('balance'), multEl = document.getElementById('mult'), btn = document.getElementById('tapBtn'), eventBox = document.getElementById('eventBox');
 
 function render() {
   balEl.innerText = balance.toFixed(2).replace('.', ',') + ' ₽';
   multEl.innerText = `Табличка: x${multiplier} (+${multiplier},00 ₽ за тап)`;
 }
 
-function showEvent(ev) {
-  banner.className = 'event-banner show ' + ev.type;
-  banner.innerText = ev.text;
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => { banner.classList.remove('show'); }, 3200);
+function addEventLog(ev) {
+  const empty = document.getElementById('eventEmpty');
+  if (empty) empty.remove();
+  const item = document.createElement('div');
+  item.className = 'event-item ' + ev.type;
+  item.innerText = ev.text;
+  eventBox.prepend(item);
+  eventBox.scrollTop = 0;
 }
 
 fetch(`${API_BASE}/api/user?user_id=${userId}`).then(r => r.json()).then(d => { balance = d.balance; multiplier = d.multiplier; render(); });
@@ -76,7 +91,7 @@ function flushClicks(refresh = false) {
         render();
       }
       if (d && d.event) {
-        showEvent(d.event);
+        addEventLog(d.event);
       }
     });
   }
