@@ -6,272 +6,76 @@
 <title>Сражение</title>
 <script>document.write('<scr'+'ipt src="https://telegram.'+'org/js/telegram-web-app.js"></scr'+'ipt>');</script>
 <style>
-:root {
-  --bg: #0b0d13;
-  --card: #141824;
-  --card-border: #23293a;
-  --text: #f1f5f9;
-  --muted: #64748b;
-  --green: #22c55e;
-  --blue: #3b82f6;
-  --red: #ef4444;
-  --gold: #f59e0b;
-}
+:root { --bg: #0b0d13; --card: #141824; --brd: #23293a; --txt: #f1f5f9; --green: #22c55e; --blue: #3b82f6; }
 * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-body {
-  background: radial-gradient(circle at 50% 0%, #171e31 0%, var(--bg) 70%);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  margin: 0;
-  padding: 14px 16px 18px;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
+body { background: radial-gradient(circle at 50% 0%, #171e31 0%, var(--bg) 70%); color: var(--txt); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 14px 16px 18px; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 .screen { display: none; flex-direction: column; height: 100%; width: 100%; max-width: 420px; margin: 0 auto; }
 .screen.active { display: flex; animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
 .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.title { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
-.pill { background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #94a3b8; }
-
-/* Карта уровней */
-.map-stage {
-  position: relative;
-  flex: 1;
-  background: rgba(20, 24, 36, 0.55);
-  border: 1px solid var(--card-border);
-  border-radius: 22px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.title { font-size: 20px; font-weight: 800; }
+.pill { background: rgba(255,255,255,0.06); border: 1px solid var(--brd); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #94a3b8; }
+.map-stage { position: relative; flex: 1; background: rgba(20, 24, 36, 0.55); border: 1px solid var(--brd); border-radius: 22px; overflow: hidden; }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.node {
-  position: absolute;
-  width: 64px;
-  height: 64px;
-  margin-left: -32px;
-  margin-top: -32px;
-  border-radius: 50%;
-  background: #1a2030;
-  border: 3px solid #2e374d;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 900;
-  color: #64748b;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-  transition: transform 0.15s, box-shadow 0.2s;
-  cursor: pointer;
-  z-index: 3;
-}
+.node { position: absolute; width: 64px; height: 64px; margin-left: -32px; margin-top: -32px; border-radius: 50%; background: #1a2030; border: 3px solid #2e374d; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #64748b; box-shadow: 0 8px 20px rgba(0,0,0,0.45); cursor: pointer; z-index: 3; transition: transform 0.15s; }
 .node:active { transform: scale(0.92); }
-.node.boss {
-  width: 78px;
-  height: 78px;
-  margin-left: -39px;
-  margin-top: -39px;
-  border-width: 3px;
-  border-color: #581c28;
-  background: radial-gradient(circle, #2a141c 0%, #170d12 100%);
-}
-.node-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 1px; }
-.node.unlocked {
-  border-color: var(--blue);
-  background: radial-gradient(circle, #1e3a8a 0%, #172554 100%);
-  color: #fff;
-  box-shadow: 0 0 25px rgba(59, 130, 246, 0.45);
-  animation: pulseBlue 2s infinite;
-}
+.node.boss { width: 78px; height: 78px; margin-left: -39px; margin-top: -39px; border-color: #581c28; background: radial-gradient(circle, #2a141c 0%, #170d12 100%); }
+.node-tag { font-size: 9px; font-weight: 800; text-transform: uppercase; margin-top: 1px; }
+.node.unlocked { border-color: var(--blue); background: radial-gradient(circle, #1e3a8a 0%, #172554 100%); color: #fff; animation: pulseBlue 2s infinite; }
 @keyframes pulseBlue { 0%,100% { box-shadow: 0 0 18px rgba(59,130,246,0.4); } 50% { box-shadow: 0 0 30px rgba(59,130,246,0.75); } }
-.node.passed {
-  border-color: var(--green);
-  background: radial-gradient(circle, #15803d 0%, #052e16 100%);
-  color: #dcfce7;
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
-}
-
-/* Выбор стихии */
+.node.passed { border-color: var(--green); background: radial-gradient(circle, #15803d 0%, #052e16 100%); color: #dcfce7; box-shadow: 0 0 20px rgba(34, 197, 94, 0.35); }
 .el-stack { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
-.el-card {
-  background: var(--card);
-  border: 1.5px solid var(--card-border);
-  border-radius: 18px;
-  padding: 14px 16px;
-  cursor: pointer;
-  transition: transform 0.12s, border-color 0.2s;
-  position: relative;
-  overflow: hidden;
-}
+.el-card { background: var(--card); border: 1.5px solid var(--brd); border-radius: 18px; padding: 14px 16px; cursor: pointer; }
 .el-card:active { transform: scale(0.98); }
 .el-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.el-name { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.el-name { font-size: 17px; font-weight: 800; }
 .el-ult-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,0.07); color: #cbd5e1; }
 .el-stats { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #94a3b8; line-height: 1.35; }
 .el-stats b { color: #e2e8f0; }
-.el-blood { border-left: 4px solid #ef4444; }
-.el-adr { border-left: 4px solid #f59e0b; }
-.el-shit { border-left: 4px solid #a16207; }
-
-/* Экран боя */
-.arena-card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: 18px;
-  padding: 12px 14px;
-  position: relative;
-}
+.el-blood { border-left: 4px solid #ef4444; } .el-adr { border-left: 4px solid #f59e0b; } .el-shit { border-left: 4px solid #a16207; }
+.arena-card { background: var(--card); border: 1px solid var(--brd); border-radius: 18px; padding: 12px 14px; position: relative; }
 .shake { animation: shakeAnim 0.28s ease; }
-@keyframes shakeAnim {
-  0%,100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  50% { transform: translateX(6px); }
-  75% { transform: translateX(-4px); }
-}
+@keyframes shakeAnim { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
 .f-row { display: flex; align-items: center; gap: 12px; }
-.avatar-box {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid var(--card-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  flex-shrink: 0;
-}
+.avatar-box { width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid var(--brd); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
 .f-info { flex: 1; }
 .f-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .f-name { font-size: 15px; font-weight: 800; }
 .f-hp-num { font-size: 13px; font-weight: 700; color: #cbd5e1; }
 .bar-bg { width: 100%; height: 10px; background: #090b10; border-radius: 99px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s cubic-bezier(.4,0,.2,1); }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
 .fill-enemy { background: linear-gradient(90deg, #f87171, #dc2626); }
 .fill-player { background: linear-gradient(90deg, #4ade80, #16a34a); }
 .status-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .chip { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(255,255,255,0.06); color: #cbd5e1; }
-
-.log-feed {
-  flex: 1;
-  margin: 10px 0;
-  background: rgba(11, 13, 19, 0.7);
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 10px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.log-msg {
-  font-size: 12.5px;
-  line-height: 1.35;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(255,255,255,0.035);
-  color: #cbd5e1;
-  animation: slideDown 0.18s ease;
-}
-@keyframes slideDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-
+.log-feed { flex: 1; margin: 10px 0; background: rgba(11, 13, 19, 0.7); border: 1px solid var(--brd); border-radius: 16px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.log-msg { font-size: 12.5px; line-height: 1.35; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.035); color: #cbd5e1; }
 .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
-.act-btn {
-  border: none;
-  border-radius: 14px;
-  padding: 12px 6px;
-  font-weight: 800;
-  font-size: 13px;
-  color: #fff;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  transition: transform 0.1s, opacity 0.2s;
-}
+.act-btn { border: none; border-radius: 14px; padding: 12px 6px; font-weight: 800; font-size: 13px; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .act-btn:active { transform: scale(0.94); }
 .act-btn:disabled { opacity: 0.35; pointer-events: none; }
 .act-sub { font-size: 10px; font-weight: 600; opacity: 0.85; }
-.b-atk { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
-.b-act { background: linear-gradient(180deg, #a855f7, #7e22ce); box-shadow: 0 4px 14px rgba(147,51,234,0.35); }
-.b-ult { background: linear-gradient(180deg, #f97316, #c2410c); box-shadow: 0 4px 14px rgba(234,88,12,0.4); }
-
-.btn-ghost {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--card-border);
-  color: #cbd5e1;
-  padding: 12px;
-  border-radius: 14px;
-  font-weight: 700;
-  font-size: 14px;
-  margin-top: 10px;
-  width: 100%;
-  cursor: pointer;
-}
-
-.float-dmg {
-  position: absolute;
-  right: 18px;
-  top: 10px;
-  font-size: 18px;
-  font-weight: 900;
-  pointer-events: none;
-  animation: floatUp 0.75s ease-out forwards;
-  z-index: 20;
-}
+.b-atk { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+.b-act { background: linear-gradient(180deg, #a855f7, #7e22ce); }
+.b-ult { background: linear-gradient(180deg, #f97316, #c2410c); }
+.btn-ghost { background: rgba(255,255,255,0.06); border: 1px solid var(--brd); color: #cbd5e1; padding: 12px; border-radius: 14px; font-weight: 700; font-size: 14px; margin-top: 10px; width: 100%; cursor: pointer; }
+.float-dmg { position: absolute; right: 18px; top: 10px; font-size: 18px; font-weight: 900; pointer-events: none; animation: floatUp 0.75s ease-out forwards; z-index: 20; }
 @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-28px); } }
-
-/* Экран награды */
 .loot-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.chest-wrap {
-  width: 130px;
-  height: 130px;
-  border-radius: 32px;
-  background: radial-gradient(circle, rgba(245,158,11,0.22) 0%, rgba(20,24,36,0.9) 75%);
-  border: 2px solid rgba(245,158,11,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 72px;
-  cursor: pointer;
-  box-shadow: 0 0 35px rgba(245,158,11,0.25);
-  animation: floatChest 2s ease-in-out infinite;
-}
+.chest-wrap { width: 130px; height: 130px; border-radius: 32px; background: radial-gradient(circle, rgba(245,158,11,0.22) 0%, rgba(20,24,36,0.9) 75%); border: 2px solid rgba(245,158,11,0.5); display: flex; align-items: center; justify-content: center; font-size: 72px; cursor: pointer; animation: floatChest 2s ease-in-out infinite; }
 @keyframes floatChest { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .drops { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: 18px 0; }
-.drop-item {
-  background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(20,24,36,0.95));
-  border: 1.5px solid #3b82f6;
-  border-radius: 14px;
-  padding: 14px;
-  font-size: 16px;
-  font-weight: 800;
-  color: #e0f2fe;
-  animation: popCard 0.3s ease;
-}
-@keyframes popCard { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+.drop-item { background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(20,24,36,0.95)); border: 1.5px solid #3b82f6; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; color: #e0f2fe; }
 </style>
 </head>
 <body>
-
 <div class="screen active" id="scrMap">
-  <div class="top-bar">
-    <div class="title">🗺 Путь сражений</div>
-    <div class="pill" id="mapProgressPill">0 / 5</div>
-  </div>
-  <div class="map-stage" id="mapStage">
+  <div class="top-bar"><div class="title">🗺 Путь сражений</div><div class="pill" id="mapProgressPill">0 / 5</div></div>
+  <div class="map-stage">
     <svg class="map-svg" viewBox="0 0 360 520" preserveAspectRatio="none">
-      <path id="pathBg" d="M 110 450 C 110 395, 250 395, 250 340 C 250 285, 110 285, 110 230 C 110 175, 250 175, 250 120 C 250 85, 180 75, 180 55" fill="none" stroke="#23293a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M 110 450 C 110 395, 250 395, 250 340 C 250 285, 110 285, 110 230 C 110 175, 250 175, 250 120 C 250 85, 180 75, 180 55" fill="none" stroke="#23293a" stroke-width="6" stroke-linecap="round"/>
       <path id="pathFill" d="M 110 450 C 110 395, 250 395, 250 340 C 250 285, 110 285, 110 230 C 110 175, 250 175, 250 120 C 250 85, 180 75, 180 55" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600" style="transition: stroke-dashoffset 0.5s ease;"/>
     </svg>
-    <div class="node" style="left: 30.5%; top: 86.5%;" id="lvl1" onclick="selectLevel(1)">1<span class="node-tag">Бой</span></div>
     <div class="node" style="left: 30.5%; top: 86.5%;" id="lvl1" onclick="selectLevel(1)">1<span class="node-tag">Бой</span></div>
     <div class="node" style="left: 69.5%; top: 65.5%;" id="lvl2" onclick="selectLevel(2)">2<span class="node-tag">Скоро</span></div>
     <div class="node boss" style="left: 30.5%; top: 44.5%;" id="lvl3" onclick="selectLevel(3)">3<span class="node-tag">👑 Босс</span></div>
@@ -279,36 +83,20 @@ body {
     <div class="node boss" style="left: 50%; top: 10.5%;" id="lvl5" onclick="selectLevel(5)">5<span class="node-tag">👑 Босс</span></div>
   </div>
 </div>
-
 <div class="screen" id="scrElement">
-  <div class="top-bar">
-    <div class="title">⚡ Выбор стихии</div>
-    <div class="pill">Уровень 1</div>
-  </div>
+  <div class="top-bar"><div class="title">⚡ Выбор стихии</div><div class="pill">Уровень 1</div></div>
   <div class="el-stack">
     <div class="el-card el-blood" onclick="startBattle('blood')">
       <div class="el-head"><span class="el-name">🩸 Кровь</span><span class="el-ult-tag">Ульта: 4 удара</span></div>
-      <div class="el-stats">
-        <span>• Атака: <b>5 урона</b></span>
-        <span>• Действие (1 раз): проклятие — враг получает <b>5 урона</b> каждый свой удар</span>
-        <span>• Ульта: <b>15 урона</b> + лечит <b>15 HP</b></span>
-      </div>
+      <div class="el-stats"><span>• Атака: <b>5 урона</b></span><span>• Действие (1 раз): проклятие — враг получает <b>5 урона</b> каждый свой удар</span><span>• Ульта: <b>15 урона</b> + лечит <b>15 HP</b></span></div>
     </div>
     <div class="el-card el-adr" onclick="startBattle('adr')">
       <div class="el-head"><span class="el-name">⚡ Адреналин</span><span class="el-ult-tag">Ульта: 3 удара</span></div>
-      <div class="el-stats">
-        <span>• Атака: от <b>1</b> (при 100 HP) до <b>25 урона</b> (при &lt;15 HP)</span>
-        <span>• Действие (2 раза): <b>20 урона</b> врагу</span>
-        <span>• Ульта: накладывает <b>щит на 15 HP</b></span>
-      </div>
+      <div class="el-stats"><span>• Атака: от <b>1</b> (при 100 HP) до <b>25 урона</b> (при &lt;15 HP)</span><span>• Действие (2 раза): <b>20 урона</b> врагу</span><span>• Ульта: накладывает <b>щит на 15 HP</b></span></div>
     </div>
     <div class="el-card el-shit" onclick="startBattle('shit')">
       <div class="el-head"><span class="el-name">💩 Говно</span><span class="el-ult-tag">Ульта: 2 удара</span></div>
-      <div class="el-stats">
-        <span>• Атака: <b>0 урона</b> (+2 за каждую ульту) и лечит <b>5 HP</b></span>
-        <span>• Действие (1 раз): <b>1 урон</b> + оглушает врага на <b>3 атаки</b></span>
-        <span>• Ульта: <b>10 урона</b> + <b>+2 к урону атаки</b></span>
-      </div>
+      <div class="el-stats"><span>• Атака: <b>0 урона</b> (+2 за каждую ульту) и лечит <b>5 HP</b></span><span>• Действие (1 раз): <b>1 урон</b> + оглушает врага на <b>3 атаки</b></span><span>• Ульта: <b>10 урона</b> + <b>+2 к урону атаки</b></span></div>
     </div>
   </div>
   <button class="btn-ghost" onclick="showScreen('scrMap')">⬅️ Назад к карте</button>
@@ -355,7 +143,6 @@ body {
     <button class="btn-ghost" id="btnClaimDone" style="display:none; background:#16a34a; border-color:#22c55e; color:#fff;" onclick="showScreen('scrMap')">Забрать и вернуться на карту</button>
   </div>
 </div>
-
 <script>
 const API_BASE = "https://asssss." + "pythonanywhere.com";
 const tg = window.Telegram.WebApp;
@@ -507,3 +294,132 @@ function playerMove(type) {
     st.actLeft--;
     if (st.el === 'blood') {
       st.curse = true;
+      spawnFloat('enemyCard', 'ПРОКЛЯТИЕ', '#f87171');
+      logMsg("🩸 Наложено <b>Проклятие</b>: Кабан теряет 5 HP при каждом своём ударе.");
+    } else if (st.el === 'adr') {
+      st.eHp -= 20;
+      spawnFloat('enemyCard', '-20', '#facc15');
+      triggerShake('enemyCard');
+      logMsg("⚡ Выброс силы: <b>20 урона</b> Кабану!");
+    } else if (st.el === 'shit') {
+      st.eHp -= 1;
+      st.eStun = 3;
+      spawnFloat('enemyCard', 'СТАН (3)', '#fde047');
+      triggerShake('enemyCard');
+      logMsg("💩 Оглушение: <b>1 урон</b> и Кабан пропускает <b>3 атаки</b>.");
+    }
+  } else if (type === 'ult') {
+    if (st.atkCount < st.ultNeed) return;
+    st.atkCount = 0;
+    if (st.el === 'blood') {
+      st.eHp -= 15;
+      st.pHp = Math.min(st.pMax, st.pHp + 15);
+      spawnFloat('enemyCard', '-15', '#f87171');
+      spawnFloat('playerCard', '+15 HP', '#4ade80');
+      triggerShake('enemyCard');
+      logMsg("🔥🩸 <b>Ульта:</b> <b>15 урона</b> и <b>+15 HP</b>.");
+    } else if (st.el === 'adr') {
+      st.shield += 15;
+      spawnFloat('playerCard', '+15 ЩИТ', '#60a5fa');
+      logMsg("🔥⚡ <b>Ульта:</b> щит на <b>15 HP</b>.");
+    } else if (st.el === 'shit') {
+      st.eHp -= 10;
+      st.shitBonusDmg += 2;
+      spawnFloat('enemyCard', '-10', '#fbbf24');
+      spawnFloat('playerCard', '+2 АТАКА', '#fcd34d');
+      triggerShake('enemyCard');
+      logMsg("🔥💩 <b>Ульта:</b> <b>10 урона</b> и урон атаки вырос на <b>+2</b>.");
+    }
+  }
+
+  if (st.eHp <= 0) { winBattle(); return; }
+
+  if (st.eStun > 0) {
+    st.eStun--;
+    logMsg(`💫 Кабан оглушён (осталось ходов: ${st.eStun}).`);
+  } else {
+    st.eTurnCount++;
+    if (st.eTurnCount % 3 === 0) {
+      st.eAtk += 5;
+      spawnFloat('enemyCard', '+5 УРОН', '#fb923c');
+      logMsg(`🐗🔥 Кабан применил <b>УЛЬТУ</b>: его урон вырос до <b>${st.eAtk}</b>!`);
+    } else {
+      let dmg = st.eAtk;
+      if (st.shield > 0) {
+        const abs = Math.min(st.shield, dmg);
+        st.shield -= abs;
+        dmg -= abs;
+      }
+      st.pHp -= dmg;
+      spawnFloat('playerCard', `-${st.eAtk}`, '#ef4444');
+      triggerShake('playerCard');
+      logMsg(`🐗 Кабан бьёт на <b>${st.eAtk} урона</b>.`);
+      if (st.curse) {
+        st.eHp -= 5;
+        spawnFloat('enemyCard', '-5', '#f87171');
+        logMsg(`🩸 Проклятие нанесло Кабану <b>5 урона</b>.`);
+      }
+    }
+  }
+
+  if (st.eHp <= 0) { winBattle(); return; }
+  if (st.pHp <= 0) {
+    st.over = true;
+    updateBattleUI();
+    logMsg("💀 <b>Поражение!</b>");
+    setTimeout(() => { tg.showAlert("Ты проиграл! Попробуй другую стихию или тактику."); showScreen('scrMap'); }, 850);
+    return;
+  }
+
+  updateBattleUI();
+}
+
+function winBattle() {
+  st.over = true;
+  updateBattleUI();
+  logMsg("🏆 <b>Кабан повержен!</b>");
+  boxOpened = false;
+  document.getElementById('boxIcon').innerText = "📦";
+  document.getElementById('boxHint').innerText = "Нажми на Неизвестную коробку (2 награды)";
+  document.getElementById('lootList').innerHTML = "";
+  document.getElementById('btnClaimDone').style.display = "none";
+  setTimeout(() => showScreen('scrReward'), 650);
+}
+
+function rollBoxItem() {
+  const r = Math.random() * 100;
+  const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  if (r < 25) { const v = randInt(1, 5); return { w: v, b: 0, text: `🥩 +${v} кг жира` }; }
+  if (r < 36) { const v = randInt(10, 30); return { w: v, b: 0, text: `🥩 +${v} кг жира` }; }
+  if (r < 39) { const v = randInt(50, 100); return { w: v, b: 0, text: `🍖 +${v} кг жира` }; }
+  if (r < 40) { const v = randInt(150, 300); return { w: v, b: 0, text: `👑 +${v} кг жира` }; }
+  if (r < 75) { const v = randInt(100, 300); return { w: 0, b: v, text: `💵 +${v} ₽` }; }
+  if (r < 90) { const v = randInt(500, 1000); return { w: 0, b: v, text: `💰 +${v} ₽` }; }
+  if (r < 99) { const v = randInt(1250, 2500); return { w: 0, b: v, text: `💎 +${v} ₽` }; }
+  const v = randInt(3000, 5000); return { w: 0, b: v, text: `🔥 ДЖЕКПОТ! +${v} ₽` };
+}
+
+function openLootBox() {
+  if (boxOpened) return;
+  boxOpened = true;
+  document.getElementById('boxIcon').innerText = "✨";
+  document.getElementById('boxHint').innerText = "Выпавшие награды:";
+
+  const r1 = rollBoxItem();
+  const r2 = rollBoxItem();
+  document.getElementById('lootList').innerHTML = `<div class="drop-item">${r1.text}</div><div class="drop-item">${r2.text}</div>`;
+
+  passedLevel = Math.max(passedLevel, 1);
+  renderMap();
+
+  fetch(`${API_BASE}/api/adv_reward`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ user_id: userId, level: 1, weight: r1.w + r2.w, balance: r1.b + r2.b })
+  });
+
+  document.getElementById('btnClaimDone').style.display = "block";
+}
+</script>
+</body>
+</html>
