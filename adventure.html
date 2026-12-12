@@ -6,152 +6,154 @@
 <title>Сражение</title>
 <script>document.write('<scr'+'ipt src="https://telegram.'+'org/js/telegram-web-app.js"></scr'+'ipt>');</script>
 <style>
-:root { --bg: #0b0d13; --card: #141824; --brd: #23293a; --txt: #f1f5f9; --green: #22c55e; --blue: #3b82f6; }
 * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-body { background: radial-gradient(circle at 50% 0%, #171e31 0%, var(--bg) 70%); color: var(--txt); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 14px 16px 18px; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-.screen { display: none; flex-direction: column; height: 100%; width: 100%; max-width: 420px; margin: 0 auto; }
-.screen.active { display: flex; animation: fadeIn 0.25s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.title { font-size: 20px; font-weight: 800; }
-.pill { background: rgba(255,255,255,0.06); border: 1px solid var(--brd); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #94a3b8; }
-.map-stage { position: relative; flex: 1; background: rgba(20, 24, 36, 0.55); border: 1px solid var(--brd); border-radius: 22px; overflow: hidden; }
+html, body { margin: 0; padding: 0; height: 100%; background: #090807; color: #f5efe6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+.screen { display: none; flex-direction: column; height: 100vh; width: 100%; max-width: 440px; margin: 0 auto; position: relative; }
+.screen.active { display: flex; }
+
+.map-bg { background: radial-gradient(circle at 50% 25%, #2a1d13 0%, #0d0a08 75%); padding: 18px 16px; }
+.hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.hdr h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
+.counter { font-size: 13px; font-weight: 700; color: #d6b98c; }
+.map-field { position: relative; flex: 1; }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.node { position: absolute; width: 64px; height: 64px; margin-left: -32px; margin-top: -32px; border-radius: 50%; background: #1a2030; border: 3px solid #2e374d; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #64748b; box-shadow: 0 8px 20px rgba(0,0,0,0.45); cursor: pointer; z-index: 3; transition: transform 0.15s; }
-.node:active { transform: scale(0.92); }
-.node.boss { width: 78px; height: 78px; margin-left: -39px; margin-top: -39px; border-color: #581c28; background: radial-gradient(circle, #2a141c 0%, #170d12 100%); }
-.node-tag { font-size: 9px; font-weight: 800; text-transform: uppercase; margin-top: 1px; }
-.node.unlocked { border-color: var(--blue); background: radial-gradient(circle, #1e3a8a 0%, #172554 100%); color: #fff; animation: pulseBlue 2s infinite; }
-@keyframes pulseBlue { 0%,100% { box-shadow: 0 0 18px rgba(59,130,246,0.4); } 50% { box-shadow: 0 0 30px rgba(59,130,246,0.75); } }
-.node.passed { border-color: var(--green); background: radial-gradient(circle, #15803d 0%, #052e16 100%); color: #dcfce7; box-shadow: 0 0 20px rgba(34, 197, 94, 0.35); }
-.el-stack { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
-.el-card { background: var(--card); border: 1.5px solid var(--brd); border-radius: 18px; padding: 14px 16px; cursor: pointer; }
-.el-card:active { transform: scale(0.98); }
-.el-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.el-name { font-size: 17px; font-weight: 800; }
-.el-ult-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,0.07); color: #cbd5e1; }
-.el-stats { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #94a3b8; line-height: 1.35; }
-.el-stats b { color: #e2e8f0; }
-.el-blood { border-left: 4px solid #ef4444; } .el-adr { border-left: 4px solid #f59e0b; } .el-shit { border-left: 4px solid #a16207; }
-.arena-card { background: var(--card); border: 1px solid var(--brd); border-radius: 18px; padding: 12px 14px; position: relative; }
-.shake { animation: shakeAnim 0.28s ease; }
-@keyframes shakeAnim { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
-.f-row { display: flex; align-items: center; gap: 12px; }
-.avatar-box { width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid var(--brd); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
-.f-info { flex: 1; }
-.f-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-.f-name { font-size: 15px; font-weight: 800; }
-.f-hp-num { font-size: 13px; font-weight: 700; color: #cbd5e1; }
-.bar-bg { width: 100%; height: 10px; background: #090b10; border-radius: 99px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
-.fill-enemy { background: linear-gradient(90deg, #f87171, #dc2626); }
-.fill-player { background: linear-gradient(90deg, #4ade80, #16a34a); }
-.status-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.chip { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(255,255,255,0.06); color: #cbd5e1; }
-.log-feed { flex: 1; margin: 10px 0; background: rgba(11, 13, 19, 0.7); border: 1px solid var(--brd); border-radius: 16px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-.log-msg { font-size: 12.5px; line-height: 1.35; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.035); color: #cbd5e1; }
-.controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
-.act-btn { border: none; border-radius: 14px; padding: 12px 6px; font-weight: 800; font-size: 13px; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.act-btn:active { transform: scale(0.94); }
-.act-btn:disabled { opacity: 0.35; pointer-events: none; }
-.act-sub { font-size: 10px; font-weight: 600; opacity: 0.85; }
-.b-atk { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
-.b-act { background: linear-gradient(180deg, #a855f7, #7e22ce); }
-.b-ult { background: linear-gradient(180deg, #f97316, #c2410c); }
-.btn-ghost { background: rgba(255,255,255,0.06); border: 1px solid var(--brd); color: #cbd5e1; padding: 12px; border-radius: 14px; font-weight: 700; font-size: 14px; margin-top: 10px; width: 100%; cursor: pointer; }
-.float-dmg { position: absolute; right: 18px; top: 10px; font-size: 18px; font-weight: 900; pointer-events: none; animation: floatUp 0.75s ease-out forwards; z-index: 20; }
-@keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-28px); } }
-.loot-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.chest-wrap { width: 130px; height: 130px; border-radius: 32px; background: radial-gradient(circle, rgba(245,158,11,0.22) 0%, rgba(20,24,36,0.9) 75%); border: 2px solid rgba(245,158,11,0.5); display: flex; align-items: center; justify-content: center; font-size: 72px; cursor: pointer; animation: floatChest 2s ease-in-out infinite; }
-@keyframes floatChest { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.drops { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: 18px 0; }
-.drop-item { background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(20,24,36,0.95)); border: 1.5px solid #3b82f6; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; color: #e0f2fe; }
+.node { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: #1d1814; border: 3px solid #3c3128; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #78685a; cursor: pointer; z-index: 3; }
+.node.boss { width: 76px; height: 76px; margin: -38px 0 0 -38px; border-color: #6b211b; background: #26110e; }
+.node small { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+.node.open { border-color: #e09f3e; background: radial-gradient(circle, #5c3814 0%, #241509 100%); color: #fff3d6; box-shadow: 0 0 26px rgba(224,159,62,0.55); }
+.node.done { border-color: #4ade80; background: radial-gradient(circle, #166534 0%, #082915 100%); color: #dcfce7; box-shadow: 0 0 20px rgba(74,222,128,0.4); }
+
+.el-bg { background: radial-gradient(circle at 50% 10%, #241914 0%, #0b0908 75%); padding: 18px 16px; }
+.el-list { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+.el-opt { padding: 16px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); background: linear-gradient(90deg, rgba(255,255,255,0.05), transparent); border-left: 3px solid #888; cursor: pointer; }
+.el-opt:active { background: rgba(255,255,255,0.1); }
+.el-opt.blood { border-left-color: #dc2626; }
+.el-opt.adr { border-left-color: #eab308; }
+.el-opt.shit { border-left-color: #92400e; }
+.el-top { display: flex; justify-content: space-between; font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+.el-top span:last-child { font-size: 12px; color: #c7b8a5; font-weight: 600; }
+.el-txt { font-size: 13px; color: #b8a99a; line-height: 1.4; }
+.link-back { background: none; border: none; color: #c7b8a5; font-size: 14px; font-weight: 700; padding: 12px; cursor: pointer; }
+
+.stage { position: relative; flex: 1; width: 100%; overflow: hidden; background: radial-gradient(circle at 50% 38%, #3b2818 0%, #140e09 68%, #090807 100%); }
+.enemy-photo { position: absolute; left: 50%; top: 44%; width: 78%; max-width: 310px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 24px 60px rgba(0,0,0,0.85), 0 0 0 2px rgba(224,159,62,0.35); transition: filter 0.12s; }
+.enemy-photo.hit { animation: boarHit 0.34s ease; filter: brightness(2.2) saturate(0.3) drop-shadow(0 0 24px #ef4444); }
+.enemy-photo.lunge { animation: boarLunge 0.42s cubic-bezier(.2,.8,.2,1); }
+@keyframes boarHit { 0% { transform: translate(-50%,-50%) scale(1); } 25% { transform: translate(-42%,-52%) scale(0.92) rotate(5deg); } 60% { transform: translate(-56%,-48%) scale(0.96) rotate(-4deg); } 100% { transform: translate(-50%,-50%) scale(1); } }
+@keyframes boarLunge { 0% { transform: translate(-50%,-50%) scale(1); } 35% { transform: translate(-50%,-56%) scale(0.92); } 65% { transform: translate(-50%,-34%) scale(1.22); } 100% { transform: translate(-50%,-50%) scale(1); } }
+
+.slash { position: absolute; left: 50%; top: 44%; width: 220px; height: 6px; background: linear-gradient(90deg, transparent, #fff, #f87171, transparent); transform: translate(-50%,-50%) rotate(-28deg) scaleX(0); opacity: 0; pointer-events: none; z-index: 6; }
+.slash.play { animation: slashAnim 0.32s ease-out forwards; }
+@keyframes slashAnim { 0% { opacity: 1; transform: translate(-50%,-50%) rotate(-28deg) scaleX(0.1); } 50% { opacity: 1; transform: translate(-50%,-50%) rotate(-28deg) scaleX(1.15); } 100% { opacity: 0; transform: translate(-50%,-50%) rotate(-28deg) scaleX(1.3); } }
+
+.stage.screen-shake { animation: scrShake 0.32s ease; }
+@keyframes scrShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-9px,4px); } 45% { transform: translate(9px,-4px); } 70% { transform: translate(-5px,2px); } }
+.flash-red { position: absolute; inset: 0; background: radial-gradient(circle, transparent 35%, rgba(220,38,38,0.55) 100%); opacity: 0; pointer-events: none; z-index: 8; }
+.flash-red.play { animation: redPulse 0.38s ease; }
+@keyframes redPulse { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.enemy-hud { position: absolute; top: 14px; left: 16px; right: 16px; z-index: 5; }
+.hud-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 800; text-shadow: 0 2px 6px #000; margin-bottom: 5px; }
+.hp-track { width: 100%; height: 9px; background: rgba(0,0,0,0.65); border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 3px #000; }
+.hp-e { height: 100%; background: linear-gradient(90deg, #b91c1c, #f87171); transition: width 0.28s ease; }
+.hp-p { height: 100%; background: linear-gradient(90deg, #15803d, #4ade80); transition: width 0.28s ease; }
+.meta-line { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #e7d5be; text-shadow: 0 1px 4px #000; }
+
+.ticker { position: absolute; left: 16px; right: 16px; bottom: 12px; text-align: center; font-size: 13px; font-weight: 700; color: #f5e6d3; text-shadow: 0 2px 8px #000; z-index: 5; min-height: 18px; }
+.pop { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); font-size: 32px; font-weight: 900; text-shadow: 0 4px 12px #000; pointer-events: none; z-index: 12; animation: popFly 0.85s ease-out forwards; }
+@keyframes popFly { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); } 20% { opacity: 1; transform: translate(-50%, -8px) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); } }
+
+.dock { background: #0c0a08; padding: 12px 16px 18px; border-top: 1px solid rgba(224,159,62,0.2); z-index: 10; }
+.cd-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); margin: 8px 0 10px; overflow: hidden; border-radius: 99px; }
+.cd-fill { height: 100%; width: 0%; background: #e09f3e; }
+.btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.act { border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 12px 4px; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: opacity 0.15s, transform 0.1s; }
+.act:active { transform: scale(0.95); }
+.act:disabled { opacity: 0.35; pointer-events: none; }
+.act small { font-size: 10px; font-weight: 600; opacity: 0.8; }
+.a-atk { background: linear-gradient(180deg, #991b1b, #5c1010); }
+.a-act { background: linear-gradient(180deg, #6b21a8, #3b0764); }
+.a-ult { background: linear-gradient(180deg, #c2410c, #7c2d12); }
+
+.reward-bg { background: radial-gradient(circle at 50% 35%, #3a2612 0%, #090807 75%); align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.crate { font-size: 86px; cursor: pointer; filter: drop-shadow(0 12px 30px rgba(224,159,62,0.5)); animation: crateFloat 1.8s ease-in-out infinite; }
+@keyframes crateFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.loot-row { width: 100%; margin: 18px 0; display: flex; flex-direction: column; gap: 10px; }
+.loot-line { padding: 13px; border-bottom: 1px solid rgba(224,159,62,0.45); font-size: 18px; font-weight: 800; color: #fde68a; }
 </style>
 </head>
 <body>
-<div class="screen active" id="scrMap">
-  <div class="top-bar"><div class="title">🗺 Путь сражений</div><div class="pill" id="mapProgressPill">0 / 5</div></div>
-  <div class="map-stage">
+<div class="screen map-bg active" id="scrMap">
+  <div class="hdr"><h1>Путь жирнича</h1><span class="counter" id="mapProgress">0 / 5</span></div>
+  <div class="map-field">
     <svg class="map-svg" viewBox="0 0 360 520" preserveAspectRatio="none">
-      <path d="M 110 450 C 110 395, 250 395, 250 340 C 250 285, 110 285, 110 230 C 110 175, 250 175, 250 120 C 250 85, 180 75, 180 55" fill="none" stroke="#23293a" stroke-width="6" stroke-linecap="round"/>
-      <path id="pathFill" d="M 110 450 C 110 395, 250 395, 250 340 C 250 285, 110 285, 110 230 C 110 175, 250 175, 250 120 C 250 85, 180 75, 180 55" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600" style="transition: stroke-dashoffset 0.5s ease;"/>
+      <path d="M 110 450 C 110 395, 250 395, 250 340 C 250 285, 110 285, 110 230 C 110 175, 250 175, 250 120 C 250 85, 180 75, 180 55" fill="none" stroke="#332920" stroke-width="5" stroke-linecap="round"/>
+      <path id="pathFill" d="M 110 450 C 110 395, 250 395, 250 340 C 250 285, 110 285, 110 230 C 110 175, 250 175, 250 120 C 250 85, 180 75, 180 55" fill="none" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600" style="transition: stroke-dashoffset 0.5s ease;"/>
     </svg>
-    <div class="node" style="left: 30.5%; top: 86.5%;" id="lvl1" onclick="selectLevel(1)">1<span class="node-tag">Бой</span></div>
-    <div class="node" style="left: 69.5%; top: 65.5%;" id="lvl2" onclick="selectLevel(2)">2<span class="node-tag">Скоро</span></div>
-    <div class="node boss" style="left: 30.5%; top: 44.5%;" id="lvl3" onclick="selectLevel(3)">3<span class="node-tag">👑 Босс</span></div>
-    <div class="node" style="left: 69.5%; top: 23.5%;" id="lvl4" onclick="selectLevel(4)">4<span class="node-tag">Скоро</span></div>
-    <div class="node boss" style="left: 50%; top: 10.5%;" id="lvl5" onclick="selectLevel(5)">5<span class="node-tag">👑 Босс</span></div>
+    <div class="node" style="left:30.5%;top:86.5%;" id="lvl1" onclick="selectLevel(1)">1<small>Кабан</small></div>
+    <div class="node" style="left:69.5%;top:65.5%;" id="lvl2" onclick="selectLevel(2)">2<small>Скоро</small></div>
+    <div class="node boss" style="left:30.5%;top:44.5%;" id="lvl3" onclick="selectLevel(3)">3<small>Босс</small></div>
+    <div class="node" style="left:69.5%;top:23.5%;" id="lvl4" onclick="selectLevel(4)">4<small>Скоро</small></div>
+    <div class="node boss" style="left:50%;top:10.5%;" id="lvl5" onclick="selectLevel(5)">5<small>Босс</small></div>
   </div>
 </div>
-<div class="screen" id="scrElement">
-  <div class="top-bar"><div class="title">⚡ Выбор стихии</div><div class="pill">Уровень 1</div></div>
-  <div class="el-stack">
-    <div class="el-card el-blood" onclick="startBattle('blood')">
-      <div class="el-head"><span class="el-name">🩸 Кровь</span><span class="el-ult-tag">Ульта: 4 удара</span></div>
-      <div class="el-stats"><span>• Атака: <b>5 урона</b></span><span>• Действие (1 раз): проклятие — враг получает <b>5 урона</b> каждый свой удар</span><span>• Ульта: <b>15 урона</b> + лечит <b>15 HP</b></span></div>
+<div class="screen el-bg" id="scrElement">
+  <div class="hdr"><h1>Выбери стихию</h1><span class="counter">Уровень 1</span></div>
+  <div class="el-list">
+    <div class="el-opt blood" onclick="startBattle('blood')">
+      <div class="el-top"><span>🩸 Кровь</span><span>Ульта: 4 удара</span></div>
+      <div class="el-txt">Атака: 5 урона. Действие (1 раз): проклятие, враг получает 5 урона при каждом ударе. Ульта: 15 урона и +15 HP.</div>
     </div>
-    <div class="el-card el-adr" onclick="startBattle('adr')">
-      <div class="el-head"><span class="el-name">⚡ Адреналин</span><span class="el-ult-tag">Ульта: 3 удара</span></div>
-      <div class="el-stats"><span>• Атака: от <b>1</b> (при 100 HP) до <b>25 урона</b> (при &lt;15 HP)</span><span>• Действие (2 раза): <b>20 урона</b> врагу</span><span>• Ульта: накладывает <b>щит на 15 HP</b></span></div>
+    <div class="el-opt adr" onclick="startBattle('adr')">
+      <div class="el-top"><span>⚡ Адреналин</span><span>Ульта: 3 удара</span></div>
+      <div class="el-txt">Атака: от 1 (100 HP) до 25 урона (&lt;15 HP). Действие (2 раза): 20 урона. Ульта: щит на 15 HP.</div>
     </div>
-    <div class="el-card el-shit" onclick="startBattle('shit')">
-      <div class="el-head"><span class="el-name">💩 Говно</span><span class="el-ult-tag">Ульта: 2 удара</span></div>
-      <div class="el-stats"><span>• Атака: <b>0 урона</b> (+2 за каждую ульту) и лечит <b>5 HP</b></span><span>• Действие (1 раз): <b>1 урон</b> + оглушает врага на <b>3 атаки</b></span><span>• Ульта: <b>10 урона</b> + <b>+2 к урону атаки</b></span></div>
+    <div class="el-opt shit" onclick="startBattle('shit')">
+      <div class="el-top"><span>💩 Говно</span><span>Ульта: 2 удара</span></div>
+      <div class="el-txt">Атака: 0 урона (+2 за ульту) и +5 HP. Действие (1 раз): 1 урон и стан на 3 атаки. Ульта: 10 урона и +2 к атаке.</div>
     </div>
   </div>
-  <button class="btn-ghost" onclick="showScreen('scrMap')">⬅️ Назад к карте</button>
+  <button class="link-back" onclick="showScreen('scrMap')">Назад к карте</button>
 </div>
 
 <div class="screen" id="scrBattle">
-  <div class="arena-card" id="enemyCard">
-    <div class="f-row">
-      <div class="avatar-box">🐗</div>
-      <div class="f-info">
-        <div class="f-header"><span class="f-name">Свирепый Кабан</span><span class="f-hp-num" id="eHpText">75 / 75</span></div>
-        <div class="bar-bg"><div class="bar-fill fill-enemy" id="eHpBar" style="width:100%"></div></div>
-      </div>
+  <div class="stage" id="stage">
+    <div class="enemy-hud">
+      <div class="hud-line"><span>Жирный Кабан</span><span id="eHpText">75 / 75</span></div>
+      <div class="hp-track"><div class="hp-e" id="eHpBar" style="width:100%"></div></div>
+      <div class="meta-line" id="eMeta">Урон: 10 • Ульта через 3</div>
     </div>
-    <div class="status-row" id="eBadges"></div>
+    <img class="enemy-photo" id="boarImg" src="boar.jpg" alt="Кабан" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 200 200%22><rect width=%22200%22 height=%22200%22 fill=%22%232a1d13%22/><text x=%22100%22 y=%22118%22 font-size=%2284%22 text-anchor=%22middle%22>🐗</text></svg>'">
+    <div class="slash" id="slashFx"></div>
+    <div class="flash-red" id="flashRed"></div>
+    <div class="ticker" id="ticker">Твой ход</div>
   </div>
-
-  <div class="log-feed" id="bLog"></div>
-
-  <div class="arena-card" id="playerCard">
-    <div class="f-row">
-      <div class="avatar-box" id="pAvatar">🧍</div>
-      <div class="f-info">
-        <div class="f-header"><span class="f-name" id="pTitle">Ты</span><span class="f-hp-num" id="pHpText">100 / 100</span></div>
-        <div class="bar-bg"><div class="bar-fill fill-player" id="pHpBar" style="width:100%"></div></div>
-      </div>
+  <div class="dock">
+    <div class="hud-line"><span id="pTitle">Ты</span><span id="pHpText">100 / 100</span></div>
+    <div class="hp-track"><div class="hp-p" id="pHpBar" style="width:100%"></div></div>
+    <div class="meta-line" id="pMeta"></div>
+    <div class="cd-track"><div class="cd-fill" id="cdFill"></div></div>
+    <div class="btns">
+      <button class="act a-atk" id="btnAtk" onclick="playerMove('atk')"><span>Атака</span><small id="subAtk">+1 заряд</small></button>
+      <button class="act a-act" id="btnAct" onclick="playerMove('act')"><span>Действие</span><small id="subAct">1 раз</small></button>
+      <button class="act a-ult" id="btnUlt" onclick="playerMove('ult')"><span>Ульта</span><small id="subUlt">0 / 4</small></button>
     </div>
-    <div class="status-row" id="pBadges"></div>
-  </div>
-
-  <div class="controls">
-    <button class="act-btn b-atk" id="btnAtk" onclick="playerMove('atk')"><span>⚔️ Атака</span><span class="act-sub">+1 заряд</span></button>
-    <button class="act-btn b-act" id="btnAct" onclick="playerMove('act')"><span>✨ Действие</span><span class="act-sub" id="subAct">1 раз</span></button>
-    <button class="act-btn b-ult" id="btnUlt" onclick="playerMove('ult')"><span>🔥 Ульта</span><span class="act-sub" id="subUlt">0 / 4</span></button>
   </div>
 </div>
 
-<div class="screen" id="scrReward">
-  <div class="top-bar"><div class="title">🏆 Победа!</div><div class="pill">Уровень 1</div></div>
-  <div class="loot-stage">
-    <div class="chest-wrap" id="boxIcon" onclick="openLootBox()">📦</div>
-    <div id="boxHint" style="margin-top:14px; color:#94a3b8; font-weight:700; font-size:14px;">Нажми на Неизвестную коробку (2 награды)</div>
-    <div class="drops" id="lootList"></div>
-    <button class="btn-ghost" id="btnClaimDone" style="display:none; background:#16a34a; border-color:#22c55e; color:#fff;" onclick="showScreen('scrMap')">Забрать и вернуться на карту</button>
-  </div>
+<div class="screen reward-bg" id="scrReward">
+  <div class="crate" id="boxIcon" onclick="openLootBox()">📦</div>
+  <div id="boxHint" style="margin-top:12px;font-size:14px;font-weight:700;color:#d6b98c;">Нажми на Неизвестную коробку</div>
+  <div class="loot-row" id="lootList"></div>
+  <button class="link-back" id="btnClaimDone" style="display:none;color:#4ade80;" onclick="showScreen('scrMap')">Вернуться на карту</button>
 </div>
+
 <script>
 const API_BASE = "https://asssss." + "pythonanywhere.com";
 const tg = window.Telegram.WebApp;
 tg.expand();
 const userId = tg.initDataUnsafe?.user?.id || 0;
-
-let passedLevel = 0;
-let st = {};
-let boxOpened = false;
+let passedLevel = 0, st = {}, boxOpened = false;
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -159,55 +161,46 @@ function showScreen(id) {
 }
 
 function renderMap() {
-  document.getElementById('mapProgressPill').innerText = `${Math.min(passedLevel, 5)} / 5`;
+  document.getElementById('mapProgress').innerText = `${Math.min(passedLevel, 5)} / 5`;
   for (let i = 1; i <= 5; i++) {
     const el = document.getElementById('lvl' + i);
-    el.classList.remove('passed', 'unlocked');
-    if (i <= passedLevel) el.classList.add('passed');
-    else if (i === 1) el.classList.add('unlocked');
+    el.classList.remove('done', 'open');
+    if (i <= passedLevel) el.classList.add('done');
+    else if (i === 1) el.classList.add('open');
   }
-  const offset = passedLevel >= 1 ? 460 : 600;
-  document.getElementById('pathFill').style.strokeDashoffset = offset;
+  document.getElementById('pathFill').style.strokeDashoffset = passedLevel >= 1 ? 460 : 600;
 }
 
-fetch(`${API_BASE}/api/adv_state?user_id=${userId}`)
-  .then(r => r.json())
-  .then(d => { passedLevel = d.adv_level || 0; renderMap(); });
+fetch(`${API_BASE}/api/adv_state?user_id=${userId}`).then(r => r.json()).then(d => {
+  passedLevel = d.adv_level || 0;
+  renderMap();
+}).catch(() => renderMap());
 
 function selectLevel(lvl) {
   if (lvl !== 1) {
-    tg.showAlert("Уровень " + lvl + " скоро откроется! Пока доступен 1 уровень.");
+    tg.showAlert("Уровень " + lvl + " скоро откроется.");
     return;
   }
   showScreen('scrElement');
 }
 
-function spawnFloat(cardId, text, color) {
-  const card = document.getElementById(cardId);
-  const el = document.createElement('div');
-  el.className = 'float-dmg';
-  el.style.color = color;
-  el.innerText = text;
-  card.appendChild(el);
-  setTimeout(() => el.remove(), 750);
+function playFx(id, cls) {
+  const el = document.getElementById(id);
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
 }
 
-function triggerShake(cardId) {
-  const card = document.getElementById(cardId);
-  card.classList.remove('shake');
-  void card.offsetWidth;
-  card.classList.add('shake');
+function popText(txt, color) {
+  const p = document.createElement('div');
+  p.className = 'pop';
+  p.style.color = color;
+  p.innerText = txt;
+  document.getElementById('stage').appendChild(p);
+  setTimeout(() => p.remove(), 850);
 }
 
-function logMsg(txt) {
-  const box = document.getElementById('bLog');
-  const d = document.createElement('div');
-  d.className = 'log-msg';
-  d.innerHTML = txt;
-  box.prepend(d);
-}
-
-function getAdrenalineDmg(hp) {
+function getAdrDmg(hp) {
   if (hp >= 100) return 1;
   if (hp >= 90) return 3;
   if (hp >= 75) return 5;
@@ -219,207 +212,132 @@ function getAdrenalineDmg(hp) {
 
 function startBattle(el) {
   const names = { blood: "Кровь", adr: "Адреналин", shit: "Говно" };
-  const icons = { blood: "🩸", adr: "⚡", shit: "💩" };
-  const ultReq = { blood: 4, adr: 3, shit: 2 };
-  const actUses = { blood: 1, adr: 2, shit: 1 };
   st = {
-    el: el,
-    pHp: 100, pMax: 100, shield: 0,
-    atkCount: 0, ultNeed: ultReq[el],
-    actLeft: actUses[el],
-    shitBonusDmg: 0,
-    curse: false,
-    eHp: 75, eMax: 75, eAtk: 10, eTurnCount: 0, eStun: 0,
-    over: false
+    el, pHp: 100, pMax: 100, shield: 0,
+    atkCount: 0, ultNeed: { blood: 4, adr: 3, shit: 2 }[el],
+    actLeft: { blood: 1, adr: 2, shit: 1 }[el],
+    shitBonus: 0, curse: false,
+    eHp: 75, eMax: 75, eAtk: 10, eTurn: 0, eStun: 0,
+    busy: false, over: false
   };
   document.getElementById('pTitle').innerText = `Ты • ${names[el]}`;
-  document.getElementById('pAvatar').innerText = icons[el];
-  document.getElementById('bLog').innerHTML = "";
-  logMsg("⚔️ Бой начался! Враг: <b>Кабан (75 HP)</b>.");
-  updateBattleUI();
+  document.getElementById('ticker').innerText = "Твой ход";
+  document.getElementById('cdFill').style.transition = 'none';
+  document.getElementById('cdFill').style.width = '0%';
+  updateUI();
   showScreen('scrBattle');
 }
 
-function updateBattleUI() {
+function updateUI() {
   document.getElementById('eHpText').innerText = `${Math.max(0, st.eHp)} / ${st.eMax}`;
   document.getElementById('eHpBar').style.width = `${Math.max(0, (st.eHp / st.eMax) * 100)}%`;
-  document.getElementById('pHpText').innerText = `${Math.max(0, st.pHp)} / ${st.pMax}` + (st.shield > 0 ? ` (+${st.shield})` : "");
+  document.getElementById('pHpText').innerText = `${Math.max(0, st.pHp)} / ${st.pMax}` + (st.shield > 0 ? ` (+${st.shield} щит)` : "");
   document.getElementById('pHpBar').style.width = `${Math.max(0, (st.pHp / st.pMax) * 100)}%`;
 
-  let eb = `<span class="chip">⚔️ Урон: ${st.eAtk}</span><span class="chip">⏳ Ульта врага через: ${3 - (st.eTurnCount % 3)}</span>`;
-  if (st.curse) eb += `<span class="chip" style="background:rgba(239,68,68,0.2);color:#fca5a5;">🩸 Проклятие (-5)</span>`;
-  if (st.eStun > 0) eb += `<span class="chip" style="background:rgba(245,158,11,0.2);color:#fde047;">💫 Оглушён (${st.eStun})</span>`;
-  document.getElementById('eBadges').innerHTML = eb;
+  let em = `Урон: ${st.eAtk} • Ульта через ${3 - (st.eTurn % 3)}`;
+  if (st.curse) em += " • Проклятие (-5)";
+  if (st.eStun > 0) em += ` • Стан (${st.eStun})`;
+  document.getElementById('eMeta').innerText = em;
 
-  let pb = "";
-  if (st.shield > 0) pb += `<span class="chip" style="background:rgba(59,130,246,0.22);color:#93c5fd;">🛡️ Щит: ${st.shield}</span>`;
-  if (st.el === 'shit' && st.shitBonusDmg > 0) pb += `<span class="chip" style="background:rgba(217,119,6,0.22);color:#fcd34d;">💩 Бонус атаки: +${st.shitBonusDmg}</span>`;
-  document.getElementById('pBadges').innerHTML = pb;
+  let pm = [];
+  if (st.shield > 0) pm.push(`Щит: ${st.shield}`);
+  if (st.el === 'shit' && st.shitBonus > 0) pm.push(`Бонус атаки: +${st.shitBonus}`);
+  document.getElementById('pMeta').innerText = pm.join(" • ");
 
+  const lock = st.busy || st.over;
+  document.getElementById('btnAtk').disabled = lock;
   document.getElementById('subAct').innerText = `Осталось: ${st.actLeft}`;
-  document.getElementById('btnAct').disabled = st.actLeft <= 0 || st.over;
-
+  document.getElementById('btnAct').disabled = lock || st.actLeft <= 0;
   const ready = st.atkCount >= st.ultNeed;
-  document.getElementById('subUlt').innerText = ready ? "ГОТОВО!" : `${st.atkCount} / ${st.ultNeed}`;
-  document.getElementById('btnUlt').disabled = !ready || st.over;
-  document.getElementById('btnAtk').disabled = st.over;
+  document.getElementById('subUlt').innerText = ready ? "ГОТОВО" : `${st.atkCount} / ${st.ultNeed}`;
+  document.getElementById('btnUlt').disabled = lock || !ready;
+}
+
+function runCooldown(ms) {
+  const bar = document.getElementById('cdFill');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  void bar.offsetWidth;
+  bar.style.transition = `width ${ms}ms linear`;
+  bar.style.width = '0%';
 }
 
 function playerMove(type) {
-  if (st.over) return;
+  if (st.busy || st.over) return;
+  if (type === 'act' && st.actLeft <= 0) return;
+  if (type === 'ult' && st.atkCount < st.ultNeed) return;
+
+  st.busy = true;
+  runCooldown(1300);
 
   if (type === 'atk') {
     st.atkCount++;
     if (st.el === 'blood') {
       st.eHp -= 5;
-      spawnFloat('enemyCard', '-5', '#f87171');
-      triggerShake('enemyCard');
-      logMsg("🩸 Ты нанёс <b>5 урона</b>.");
+      playFx('slashFx', 'play'); playFx('boarImg', 'hit');
+      popText('-5', '#f87171');
+      document.getElementById('ticker').innerText = "Удар кровью: -5 HP";
     } else if (st.el === 'adr') {
-      const dmg = getAdrenalineDmg(st.pHp);
+      const dmg = getAdrDmg(st.pHp);
       st.eHp -= dmg;
-      spawnFloat('enemyCard', `-${dmg}`, '#facc15');
-      triggerShake('enemyCard');
-      logMsg(`⚡ Удар адреналина: <b>${dmg} урона</b>.`);
-    } else if (st.el === 'shit') {
-      const dmg = st.shitBonusDmg;
+      playFx('slashFx', 'play'); playFx('boarImg', 'hit');
+      popText(`-${dmg}`, '#facc15');
+      document.getElementById('ticker').innerText = `Удар адреналина: -${dmg} HP`;
+    } else {
+      const dmg = st.shitBonus;
       st.eHp -= dmg;
       st.pHp = Math.min(st.pMax, st.pHp + 5);
-      if (dmg > 0) { spawnFloat('enemyCard', `-${dmg}`, '#fbbf24'); triggerShake('enemyCard'); }
-      spawnFloat('playerCard', '+5 HP', '#4ade80');
-      logMsg(`💩 Удар на <b>${dmg} урона</b> и лечение <b>+5 HP</b>.`);
+      if (dmg > 0) { playFx('slashFx', 'play'); playFx('boarImg', 'hit'); }
+      popText(dmg > 0 ? `-${dmg} / +5 HP` : '+5 HP', '#4ade80');
+      document.getElementById('ticker').innerText = `Атака: -${dmg} HP, лечение +5 HP`;
     }
   } else if (type === 'act') {
-    if (st.actLeft <= 0) return;
     st.actLeft--;
     if (st.el === 'blood') {
       st.curse = true;
-      spawnFloat('enemyCard', 'ПРОКЛЯТИЕ', '#f87171');
-      logMsg("🩸 Наложено <b>Проклятие</b>: Кабан теряет 5 HP при каждом своём ударе.");
+      popText('ПРОКЛЯТИЕ', '#f87171');
+      document.getElementById('ticker').innerText = "Кабан проклят (-5 HP за удар)";
     } else if (st.el === 'adr') {
       st.eHp -= 20;
-      spawnFloat('enemyCard', '-20', '#facc15');
-      triggerShake('enemyCard');
-      logMsg("⚡ Выброс силы: <b>20 урона</b> Кабану!");
-    } else if (st.el === 'shit') {
+      playFx('slashFx', 'play'); playFx('boarImg', 'hit'); playFx('stage', 'screen-shake');
+      popText('-20', '#facc15');
+      document.getElementById('ticker').innerText = "Рывок адреналина: -20 HP";
+    } else {
       st.eHp -= 1;
       st.eStun = 3;
-      spawnFloat('enemyCard', 'СТАН (3)', '#fde047');
-      triggerShake('enemyCard');
-      logMsg("💩 Оглушение: <b>1 урон</b> и Кабан пропускает <b>3 атаки</b>.");
+      playFx('boarImg', 'hit');
+      popText('СТАН 3 ХОДА', '#fde047');
+      document.getElementById('ticker').innerText = "Кабан оглушён на 3 атаки";
     }
-  } else if (type === 'ult') {
-    if (st.atkCount < st.ultNeed) return;
+  } else {
     st.atkCount = 0;
     if (st.el === 'blood') {
       st.eHp -= 15;
       st.pHp = Math.min(st.pMax, st.pHp + 15);
-      spawnFloat('enemyCard', '-15', '#f87171');
-      spawnFloat('playerCard', '+15 HP', '#4ade80');
-      triggerShake('enemyCard');
-      logMsg("🔥🩸 <b>Ульта:</b> <b>15 урона</b> и <b>+15 HP</b>.");
+      playFx('slashFx', 'play'); playFx('boarImg', 'hit'); playFx('stage', 'screen-shake');
+      popText('-15 / +15 HP', '#f87171');
+      document.getElementById('ticker').innerText = "Ульта крови: -15 HP врагу, +15 HP себе";
     } else if (st.el === 'adr') {
       st.shield += 15;
-      spawnFloat('playerCard', '+15 ЩИТ', '#60a5fa');
-      logMsg("🔥⚡ <b>Ульта:</b> щит на <b>15 HP</b>.");
-    } else if (st.el === 'shit') {
-      st.eHp -= 10;
-      st.shitBonusDmg += 2;
-      spawnFloat('enemyCard', '-10', '#fbbf24');
-      spawnFloat('playerCard', '+2 АТАКА', '#fcd34d');
-      triggerShake('enemyCard');
-      logMsg("🔥💩 <b>Ульта:</b> <b>10 урона</b> и урон атаки вырос на <b>+2</b>.");
-    }
-  }
-
-  if (st.eHp <= 0) { winBattle(); return; }
-
-  if (st.eStun > 0) {
-    st.eStun--;
-    logMsg(`💫 Кабан оглушён (осталось ходов: ${st.eStun}).`);
-  } else {
-    st.eTurnCount++;
-    if (st.eTurnCount % 3 === 0) {
-      st.eAtk += 5;
-      spawnFloat('enemyCard', '+5 УРОН', '#fb923c');
-      logMsg(`🐗🔥 Кабан применил <b>УЛЬТУ</b>: его урон вырос до <b>${st.eAtk}</b>!`);
+      popText('+15 ЩИТ', '#60a5fa');
+      document.getElementById('ticker').innerText = "Ульта адреналина: щит на 15 HP";
     } else {
-      let dmg = st.eAtk;
-      if (st.shield > 0) {
-        const abs = Math.min(st.shield, dmg);
-        st.shield -= abs;
-        dmg -= abs;
-      }
-      st.pHp -= dmg;
-      spawnFloat('playerCard', `-${st.eAtk}`, '#ef4444');
-      triggerShake('playerCard');
-      logMsg(`🐗 Кабан бьёт на <b>${st.eAtk} урона</b>.`);
-      if (st.curse) {
-        st.eHp -= 5;
-        spawnFloat('enemyCard', '-5', '#f87171');
-        logMsg(`🩸 Проклятие нанесло Кабану <b>5 урона</b>.`);
-      }
+      st.eHp -= 10;
+      st.shitBonus += 2;
+      playFx('slashFx', 'play'); playFx('boarImg', 'hit'); playFx('stage', 'screen-shake');
+      popText('-10 / +2 УРОН', '#fbbf24');
+      document.getElementById('ticker').innerText = "Ульта: -10 HP и +2 к урону атаки";
     }
   }
 
-  if (st.eHp <= 0) { winBattle(); return; }
-  if (st.pHp <= 0) {
-    st.over = true;
-    updateBattleUI();
-    logMsg("💀 <b>Поражение!</b>");
-    setTimeout(() => { tg.showAlert("Ты проиграл! Попробуй другую стихию или тактику."); showScreen('scrMap'); }, 850);
-    return;
-  }
+  updateUI();
+  if (st.eHp <= 0) { setTimeout(winBattle, 550); return; }
 
-  updateBattleUI();
-}
-
-function winBattle() {
-  st.over = true;
-  updateBattleUI();
-  logMsg("🏆 <b>Кабан повержен!</b>");
-  boxOpened = false;
-  document.getElementById('boxIcon').innerText = "📦";
-  document.getElementById('boxHint').innerText = "Нажми на Неизвестную коробку (2 награды)";
-  document.getElementById('lootList').innerHTML = "";
-  document.getElementById('btnClaimDone').style.display = "none";
-  setTimeout(() => showScreen('scrReward'), 650);
-}
-
-function rollBoxItem() {
-  const r = Math.random() * 100;
-  const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-  if (r < 25) { const v = randInt(1, 5); return { w: v, b: 0, text: `🥩 +${v} кг жира` }; }
-  if (r < 36) { const v = randInt(10, 30); return { w: v, b: 0, text: `🥩 +${v} кг жира` }; }
-  if (r < 39) { const v = randInt(50, 100); return { w: v, b: 0, text: `🍖 +${v} кг жира` }; }
-  if (r < 40) { const v = randInt(150, 300); return { w: v, b: 0, text: `👑 +${v} кг жира` }; }
-  if (r < 75) { const v = randInt(100, 300); return { w: 0, b: v, text: `💵 +${v} ₽` }; }
-  if (r < 90) { const v = randInt(500, 1000); return { w: 0, b: v, text: `💰 +${v} ₽` }; }
-  if (r < 99) { const v = randInt(1250, 2500); return { w: 0, b: v, text: `💎 +${v} ₽` }; }
-  const v = randInt(3000, 5000); return { w: 0, b: v, text: `🔥 ДЖЕКПОТ! +${v} ₽` };
-}
-
-function openLootBox() {
-  if (boxOpened) return;
-  boxOpened = true;
-  document.getElementById('boxIcon').innerText = "✨";
-  document.getElementById('boxHint').innerText = "Выпавшие награды:";
-
-  const r1 = rollBoxItem();
-  const r2 = rollBoxItem();
-  document.getElementById('lootList').innerHTML = `<div class="drop-item">${r1.text}</div><div class="drop-item">${r2.text}</div>`;
-
-  passedLevel = Math.max(passedLevel, 1);
-  renderMap();
-
-  fetch(`${API_BASE}/api/adv_reward`, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ user_id: userId, level: 1, weight: r1.w + r2.w, balance: r1.b + r2.b })
-  });
-
-  document.getElementById('btnClaimDone').style.display = "block";
-}
+  setTimeout(() => {
+    if (st.eStun > 0) {
+      st.eStun--;
+      popText('ОГЛУШЁН', '#fde047');
+      document.getElementById('ticker').innerText = `Кабан пропускает ход (${st.eStun})`;
 </script>
 </body>
 </html>
